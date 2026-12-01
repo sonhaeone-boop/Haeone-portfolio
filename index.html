@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Haeone Son</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;1,400&display=swap">
+<style>
+  :root { --bg: #ffffff; --ink: #111111; --grey: #8a8a8a; --s: 13px; --m: 15px; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--bg); color: var(--ink); font: var(--m)/1.45 "EB Garamond", "Times New Roman", serif; }
+  a { color: inherit; text-decoration: none; }
+  a:hover, button:hover { text-decoration: underline; }
+  button { font: inherit; background: none; border: 0; color: inherit; cursor: pointer; }
+  header { display: grid; grid-template-columns: 1fr auto 1fr; padding: 20px 24px; align-items: baseline; }
+  header .views { display: flex; gap: 16px; }
+  header .views .off { color: var(--grey); }
+  header nav { justify-self: end; display: flex; gap: 16px; }
+  main { padding: 0 24px 40px; }
+  .ledger { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 40px; margin-top: 56px; align-items: start; }
+  table { width: 100%; border-collapse: collapse; }
+  th { font-weight: normal; font-size: var(--s); color: var(--grey); text-align: left; padding: 0 0 8px; }
+  td { padding: 9px 0; border-top: 1px solid var(--ink); vertical-align: baseline; }
+  tr:last-child td { border-bottom: 1px solid var(--ink); }
+  td.no, td.year { width: 64px; }
+  td.type { width: 110px; } td.role { white-space: nowrap; color: var(--grey); }
+  tbody tr { cursor: pointer; }
+  tbody tr:hover td.title { text-decoration: underline; }
+  .preview { position: sticky; top: 24px; align-self: start; }
+  .ph { background: var(--bg); width: 100%; display: block; }
+  .cap { font-size: var(--s); color: var(--grey); margin-top: 6px; }
+  .grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 32px 24px; margin-top: 56px; }
+  .grid .ph { aspect-ratio: 3 / 4; object-fit: cover; }
+  .work-head { display: grid; grid-template-columns: 64px minmax(0, 1fr) auto; margin-top: 56px; padding: 9px 0; border-top: 1px solid var(--ink); border-bottom: 1px solid var(--ink); }
+  .top { margin: 24px 0 48px 64px; } .note { max-width: 520px; }
+  .site { margin-top: 8px; } .site a { text-decoration: underline; } /* live site of an AI work */
+  .imgs { display: grid; grid-template-columns: minmax(0, 1fr); gap: 40px; margin-left: 64px; }
+  .imgs .line { display: flex; gap: 24px; align-items: flex-start; }
+  .imgs .line figure { flex: none; }
+  .imgs .line .ph { width: auto; }
+  .pager { display: flex; justify-content: space-between; margin-top: 56px; }
+  .g { color: var(--grey); }
+  /* About / Contact: same language as the Index. Each section = a ruled title line (like a category),
+     grey column labels (like No. Title Role Type Year), then rows without rules. Left 5/12: Profile, Contact. Right 7/12: career. */
+  .about { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 40px; align-items: start; }
+  .ac { border-bottom: 1px solid var(--ink); }
+  .as { border-top: 1px solid var(--ink); margin-top: 32px; }
+  .ac > .as:first-child { border-top: 0; margin-top: 0; } /* the page title's rule is already there */
+  .as .ah { padding: 9px 0; border-bottom: 1px solid var(--ink); }
+  .as th { padding: 9px 0 8px; border-bottom: 1px solid var(--ink); } .as th:not(:last-child) { padding-right: 24px; } /* column labels, ruled below */
+  .as td { border-top: 0; padding: 5px 0; } .as tr:last-child td { border-bottom: 0; } /* no rules between rows inside a section */
+  .as tbody tr:first-child td { padding-top: 9px; } .as tr.ng td { padding-top: 13px; } /* a little air where the company changes */
+  .as .bio { padding: 9px 0; }
+  .as td.co { width: 100%; padding-right: 24px; } .as td.ro { padding-right: 24px; } .as td.yr { white-space: nowrap; }
+  .as .bio { max-width: 560px; }
+  .as td.k { width: 96px; color: var(--grey); } .as a { text-decoration: underline; }
+  .work-head.center { grid-template-columns: 1fr; text-align: center; }
+  @media (min-width: 761px) { .as td.ro { white-space: nowrap; } }
+  @media (max-width: 1100px) { .about { grid-template-columns: minmax(0, 1fr); } .ac + .ac > .as:first-child { border-top: 1px solid var(--ink); } }
+  .as .lo { white-space: nowrap; }
+  @media (max-width: 760px) { .as td.co { width: auto; } .as .cm { display: none; } .as .lo { display: block; } }
+  @media (min-width: 1101px) {
+    /* preview: 2/5 of the width, but never so wide that the list (about 960px) has to wrap; never under 360px */
+    .ledger { grid-template-columns: minmax(0, 1fr) max(360px, min(40%, calc(100% - 1000px))); }
+    .preview .ph { width: auto; max-width: 100%; max-height: calc(100vh - 170px); }
+  }
+  td.title, td.role { padding-right: 24px; }
+  td.no, .ledger th:first-child { padding-right: 40px; white-space: nowrap; }
+  td.type, th.type { padding-right: 24px; white-space: nowrap; } td.year { white-space: nowrap; }
+  /* Index: one line per category; a click opens it (one at a time) and its works slide down in 0.2s */
+  .idx { border-bottom: 1px solid var(--ink); }
+  .grp { border-top: 1px solid var(--ink); display: grid; grid-template-columns: 120px minmax(0, 1fr); }
+  .sl { padding: 9px 0; color: var(--grey); } .gh, .gb { grid-column: 2; } .gb { grid-row: 2; } /* section label (AI / Fashion), first line of each section */
+  .gh { width: 100%; display: grid; grid-template-columns: minmax(0, 1fr) 64px 88px; column-gap: 40px; padding: 9px 0; text-align: left; align-items: baseline; }
+  .gh .c, .gh .y { color: var(--grey); white-space: nowrap; } .gh .c, .gh .y { text-align: right; }
+  /* column names above the Index (same grid as a category line) */
+  .ih { display: grid; grid-template-columns: 120px minmax(0, 1fr); font-size: var(--s); color: var(--grey); padding-bottom: 8px; }
+  .ir { display: grid; grid-template-columns: minmax(0, 1fr) 64px 88px; column-gap: 40px; } .ir .c, .ir .y { text-align: right; }
+  .gb { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 0.2s ease; }
+  .grp.open .gb { grid-template-rows: 1fr; }
+  .gb > div { overflow: hidden; min-height: 0; }
+  .gb table { margin: 4px 0 16px; }
+  .gb td { border-top: 0; padding-top: 5px; padding-bottom: 5px; } .gb tr:last-child td { border-bottom: 0; }
+  @media (prefers-reduced-motion: reduce) { .gb { transition: none; } }
+  td.title { width: 100%; } /* title takes the spare width, so Role, Type, Year sit together on the right */
+  @media (min-width: 1101px) { td.title, td.role { white-space: nowrap; } }
+  @media (max-width: 1400px) { td.role, th.role { display: none; } }
+  @media (max-width: 1100px) {
+    .ledger { grid-template-columns: minmax(0, 1fr) 280px; }
+    /* narrow: the section label (AI / Fashion) sits on its own line above its first category */
+    .ih { grid-template-columns: minmax(0, 1fr); } .ih .il { display: none; } .gh, .ir { column-gap: 24px; }
+    .grp { grid-template-columns: minmax(0, 1fr); } .gh, .gb { grid-column: 1; } .gb { grid-row: auto; } .sl { padding-bottom: 0; } .sl:empty { display: none; }
+  }
+  @media (max-width: 760px) {
+    header { grid-template-columns: 1fr auto; row-gap: 8px; padding: 16px; }
+    header .views { grid-column: 1 / -1; grid-row: 2; }
+    main { padding: 0 16px 32px; }
+    .ledger { grid-template-columns: minmax(0, 1fr); margin-top: 32px; }
+    .preview, td.role, th.role, td.type, th.type { display: none; }
+    td.no, td.year { width: 40px; } td.no, .ledger th:first-child { padding-right: 24px; }
+    .gh, .ir { grid-template-columns: minmax(0, 1fr) auto; column-gap: 16px; } .gh .c, .ir .c { display: none; }
+    .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 16px; margin-top: 32px; }
+    .work-head { grid-template-columns: 40px minmax(0, 1fr); margin-top: 32px; }
+    .work-head .meta { grid-column: 2; }
+    .top, .imgs { margin-left: 0; }
+    .imgs { grid-template-columns: minmax(0, 1fr); }
+  }
+</style>
+</head>
+<body>
+<header>
+  <a href="#/index">Haeone Son</a>
+  <div class="views"><a id="v-index" href="#/index">[Index]</a><a id="v-images" href="#/images">[Images]</a></div>
+  <nav><a href="#/about">About / Contact</a></nav>
+</header>
+<main id="app"></main>
+<script src="data.js"></script>
+<script>
+const app = document.getElementById("app");
+let openCat = null; // Index: the open category; kept while moving between pages
+// Image k of work w. crop=true leaves out the image's own ratio (Images grid uses a fixed 3:4 frame).
+function pic(w, k, crop) {
+  const [a, b] = w.imgs[k], src = `${IMG}${w.no}/${w.no}-${String(k + 1).padStart(2, "0")}.jpg`;
+  return `<img class="ph" src="${src}" alt="${caption(w, k)}" loading="lazy"${crop ? "" : ` style="aspect-ratio:${a}/${b}"`}>`;
+}
+function render() {
+  const { view, id } = route();
+  document.getElementById("v-index").className = view === "index" ? "" : "off";
+  document.getElementById("v-images").className = view === "images" ? "" : "off";
+  if (view === "images") {
+    app.innerHTML = `<div class="grid">${WORKS.map(w => `<a href="#/work/${w.no}">${pic(w, 0, true)}<p class="cap">${caption(w, 0)}</p></a>`).join("")}</div>`;
+  } else if (view === "work" && byNo(id)) {
+    const w = byNo(id), i = WORKS.indexOf(w), prev = WORKS[(i + WORKS.length - 1) % WORKS.length], next = WORKS[(i + 1) % WORKS.length];
+    app.innerHTML = `<div class="work-head"><span>${w.no}</span><span>${w.title}</span><span class="meta">${w.year} · ${w.type}</span></div>
+      ${w.note || w.url ? `<div class="top">${w.note ? `<p class="note">${w.note}</p>` : ""}${w.url ? `<p class="site"><a href="${w.url}" target="_blank" rel="noopener">Try the live site ↗</a></p>` : ""}</div>` : `<div style="height:48px"></div>`}
+      <div class="imgs">${w.imgs.map((r, k) => `<figure>${pic(w, k)}<figcaption class="cap">${caption(w, k)}</figcaption></figure>`).join("")}</div>
+      <div class="pager"><a href="#/work/${prev.no}">← ${prev.no}</a><a href="#/index">Index</a><a href="#/work/${next.no}">${next.no} →</a></div>`;
+    lineUp();
+  } else if (view === "about") {
+    const sec = (title, body, id) => `<div class="as"${id ? ` id="${id}"` : ""}><div class="ah">${title}</div>${body}</div>`;
+    app.innerHTML = `<div class="work-head center"><span>About / Contact</span></div>
+      <div class="about">
+        <div class="ac">
+          ${sec("Profile", `<p class="bio">${BIO}</p>`)}
+          ${sec("Contact", `<table><tbody>${CONTACT.map(([k, v]) => `<tr><td class="k">${k}</td><td>${v}</td></tr>`).join("")}</tbody></table>`, "contact")}
+        </div>
+        <div class="ac">
+          ${CV.map(([title, rows]) => sec(title, `<table>${CV_HEAD[title] ? `<thead><tr>${CV_HEAD[title].map(t => `<th>${t}</th>`).join("")}</tr></thead>` : ""}<tbody>${rows.map((r, i) => r.length === 1
+            ? `<tr><td>${r[0]}</td></tr>`
+            : `<tr${i > 0 && rows[i - 1][0] !== r[0] && title === "Experience" ? ' class="ng"' : ""}><td class="co">${i > 0 && rows[i - 1][0] === r[0] ? "" : `${r[0]}<span class="cm">, </span><span class="g lo">${r[1]}</span>`}</td><td class="ro">${r[2]}</td><td class="yr">${r[3]}</td></tr>`).join("")}</tbody></table>`)).join("")}
+        </div>
+      </div>`;
+  } else {
+    const groups = CATS.map(c => [c, WORKS.filter(w => w.cat === c)]).filter(([, ws]) => ws.length);
+    app.innerHTML = `<div class="ledger"><div class="idx"><div class="ih"><span class="il">Category</span><div class="ir"><span>Project</span><span class="c">Works</span><span class="y">Year</span></div></div>${groups.map(([c, ws], g) => {
+      const ys = ws.map(w => w.year), lo = Math.min(...ys), hi = Math.max(...ys), on = c === openCat;
+      const sec = g === 0 || SECTION[groups[g - 1][0]] !== SECTION[c] ? SECTION[c] : "";
+      return `<div class="grp${on ? " open" : ""}" data-g="${g}"><span class="sl">${sec}</span>
+        <button class="gh" aria-expanded="${on}"><span class="n">${c}</span><span class="c">${ws.length} work${ws.length > 1 ? "s" : ""}</span><span class="y">${CAT_YEARS[c] || (lo === hi ? lo : `${lo}–${hi}`)}</span></button>
+        <div class="gb"${on ? "" : " inert"}><div><table>
+          <thead><tr><th>No.</th><th>Title</th><th class="role">Role</th><th class="type">Type</th><th>Year</th></tr></thead>
+          <tbody>${ws.map(w => `<tr data-no="${w.no}"><td class="no">${w.no}</td><td class="title">${shortTitle(w)}</td><td class="role">${w.role}</td><td class="type">${w.type}</td><td class="year">${w.year}</td></tr>`).join("")}</tbody>
+        </table></div></div></div>`;
+    }).join("")}</div><div class="preview" id="pv"></div></div>`;
+    const pv = document.getElementById("pv");
+    const show = w => { pv.innerHTML = `${pic(w, 0)}<p class="cap">${caption(w, 0)}</p>`; };
+    show((groups.find(([c]) => c === openCat) || groups[0])[1][0]);
+    app.querySelectorAll(".grp").forEach(el => {
+      const [c, ws] = groups[el.dataset.g], btn = el.querySelector(".gh");
+      btn.addEventListener("mouseenter", () => show(ws[0]));
+      btn.addEventListener("click", () => {
+        openCat = openCat === c ? null : c;
+        app.querySelectorAll(".grp").forEach(o => {
+          const on = groups[o.dataset.g][0] === openCat;
+          o.classList.toggle("open", on); o.querySelector(".gh").setAttribute("aria-expanded", on); o.querySelector(".gb").inert = !on;
+        });
+      });
+    });
+    app.querySelectorAll("tbody tr[data-no]").forEach(tr => {
+      tr.addEventListener("mouseenter", () => show(byNo(tr.dataset.no)));
+      tr.addEventListener("click", () => location.hash = `#/work/${tr.dataset.no}`);
+    });
+  }
+  window.scrollTo(0, 0);
+  if (view === "about" && id === "contact") document.getElementById("contact").scrollIntoView();
+}
+// Work page (desktop): every image 528px high (440 + 20%), at most 4 per line; a line breaks early if the next image does not fit.
+function lineUp() {
+  const box = document.querySelector(".imgs"); if (!box) return;
+  const figs = [...box.querySelectorAll("figure")];
+  box.innerHTML = "";
+  if (innerWidth <= 760) { figs.forEach(f => { f.querySelector(".ph").style.height = ""; f.style.width = ""; box.append(f); }); return; }
+  const W = box.clientWidth, G = 24, H = 528, MAX = 4;
+  let line = null, used = 0, n = 0;
+  figs.forEach(f => {
+    const p = f.querySelector(".ph"), [a, b] = p.style.aspectRatio.split("/").map(Number);
+    const w = Math.min(H * a / b, W);
+    p.style.height = (w * b / a) + "px";
+    f.style.width = w + "px"; // caption wraps under the image instead of widening the line
+    if (!line || n === MAX || used + G + w > W) { line = document.createElement("div"); line.className = "line"; box.append(line); used = w; n = 1; }
+    else { used += G + w; n++; }
+    line.append(f);
+  });
+}
+addEventListener("resize", () => { if (route().view === "work") lineUp(); });
+addEventListener("hashchange", render); render();
+</script>
+</body>
+</html>
