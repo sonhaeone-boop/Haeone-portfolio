@@ -50,11 +50,10 @@ const CV = [
   ["Education", [
     ["Pratt Institute", "Brooklyn", "BFA Fashion Design, minor in Photography", "2025"],
   ]],
-  ["Awards", [  // wording and dates follow the resume; the 5th item is the one-line note under the award
-    ["IDA Design Awards", "New York, NY", "Winner, Men’s Casual Fashion", "Dec 2025", "Recognized for outstanding design quality and clarity of vision in a global competition."],
-    ["Pratt Fashion", "New York, NY", "Winner, Christopher Hunte “On Point” Award", "May 2025", "Recognized as the outstanding graduating designer of the 2025 BFA Fashion Graduate Collection."],
-    ["The Metropolitan Museum of Art", "New York, NY", "Second Place, Fashion Design Competition", "May 2023", "Recognized in The Met’s Karl Lagerfeld: A Line of Beauty Undergraduate & Graduate Student Competition."],
-    ["Pratt Institute", "Brooklyn, NY", "President’s List", "2022–2025", "Spring 2025, Fall 2024, Spring 2024, Fall 2023, Fall 2022"],
+  ["Awards", [
+    ["International Design Awards", "New York", "Gold Winner, Men’s Casual Fashion", "2025"],
+    ["Pratt Fashion", "New York", "Christopher Hunte “On Point” Award", "2025"],
+    ["The Metropolitan Museum of Art", "New York", "Second Place, The MET Fashion Design Competition", "2023"],
   ]],
   ["Skills", [
     ["Patternmaking and draping, industrial and hand sewing, CLO 3D"],
@@ -64,7 +63,7 @@ const CV = [
   ]],
 ];
 // column labels for each career section (Skills has none)
-const CV_HEAD = { Experience: ["Company, Location", "Role", "Year"], Education: ["School, Location", "Degree", "Year"], Awards: ["Organization, Location", "Award", "Year"] };
+const CV_HEAD = { Experience: ["Company, Location", "Role", "Year"], Education: ["School, Location", "Degree", "Year"], Awards: ["Award", "Organization, Location", "Year"] };
 const CONTACT = [["Email", '<a href="mailto:sonhaeone@gmail.com">sonhaeone@gmail.com</a>'], ["Instagram", '<a href="https://www.instagram.com/reunited.one/" target="_blank" rel="noopener">@reunited.one</a>']];
 
 // caption format (principle 3): number · title · year · role
