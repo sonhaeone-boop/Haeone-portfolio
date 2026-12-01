@@ -9,6 +9,7 @@
 <style>
   :root { --bg: #ffffff; --ink: #111111; --grey: #8a8a8a; --s: 13px; --m: 15px; }
   * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scrollbar-gutter: stable; } /* the list keeps its width whether or not a scrollbar shows */
   body { background: var(--bg); color: var(--ink); font: var(--m)/1.45 "EB Garamond", "Times New Roman", serif; }
   a { color: inherit; text-decoration: none; }
   a:hover, button:hover { text-decoration: underline; }
@@ -63,7 +64,7 @@
   @media (min-width: 1101px) {
     /* preview: 2/5 of the width, but never so wide that the list (about 960px) has to wrap; never under 360px */
     .ledger { grid-template-columns: minmax(0, 1fr) max(360px, min(40%, calc(100% - 1000px))); }
-    .preview .ph { width: auto; max-width: 100%; max-height: calc(100vh - 170px); }
+    .preview .ph { width: auto; max-width: 100%; max-height: calc(100vh - 210px); } /* image + caption always fit the screen, so no scrollbar appears */
   }
   td.title, td.role { padding-right: 24px; }
   td.no, .ledger th:first-child { padding-right: 40px; white-space: nowrap; }
@@ -106,9 +107,36 @@
     .top, .imgs { margin-left: 0; }
     .imgs { grid-template-columns: minmax(0, 1fr); }
   }
+  /* password gate (2026-11-30): a curtain, not real security — image files stay reachable by direct URL */
+  #gate { display: none; } html.locked #gate { display: block; } html.locked body > header, html.locked main { display: none; }
+  #gate .gh2 { display: flex; justify-content: space-between; padding: 20px 24px; }
+  html.locked #gate { display: flex; flex-direction: column; min-height: 100vh; min-height: 100dvh; } #gate .mid { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 0 24px 76px; }
+  #gate .lock { width: 260px; height: auto; display: block; outline: none; touch-action: none; user-select: none; -webkit-user-select: none; }
+  @media (min-width: 761px) { #gate .lock { width: min(400px, calc((100vh - 230px) * 0.8)); } } /* navy ink only on this screen (R5 exception, 2026-11-30) */
+  #gate .lock path, #gate .lock rect { fill: none; stroke: #1f2a44; stroke-width: 1.1; stroke-linecap: round; stroke-linejoin: round; }
+  #gate .shk { transition: transform 1.1s cubic-bezier(.3, .7, .3, 1) .15s; } html.opening #gate .shk { transform: translateY(-22px); }
+  #gate .dl { cursor: ns-resize; } #gate .dl text { fill: #1f2a44; stroke: none; font-family: "EB Garamond", serif; font-style: italic; font-size: 21px; } #gate .dl .s { fill: var(--grey); font-size: 13px; }
+  #gate .lt { fill: var(--grey); stroke: none; font-size: 10px; text-anchor: middle; } #gate .lt.u { text-decoration: underline; } #gate a:hover .lt { fill: #1f2a44; }
+  @media (prefers-reduced-motion: reduce) { #gate .shk { transition: none; } }
+  #gate .g { color: var(--grey); font-size: var(--s); }
 </style>
+<script>try { if (sessionStorage.getItem("gate") !== "ok") document.documentElement.classList.add("locked"); } catch (e) { document.documentElement.classList.add("locked"); }</script>
 </head>
 <body>
+<div id="gate">
+  <div class="gh2"><span>Haeone Son</span><span class="g">Private archive</span></div>
+  <div class="mid">
+    <svg class="lock" id="lock" viewBox="0 0 240 300" tabindex="0" role="group" aria-label="Combination lock: four dials. Type the digits or click the top or bottom of a dial.">
+      <g class="shk"><path d="M78 118 C77 90 77 62 86 46 C96 30 112 24 121 24 C131 25 146 30 155 45 C163 59 164 88 163 118"/><path d="M91 118 C90 92 91 70 97 58 C104 45 113 40 121 40 C130 40 138 45 144 57 C150 69 151 92 150 118"/></g>
+      <path d="M58 114 C90 112 152 113 183 115 C190 116 194 121 194 129 L195 154 C188 153 184 158 184 164 C184 171 189 175 195 174 L196 268 C196 276 190 281 182 281 C150 283 92 283 60 281 C52 280 47 275 47 267 L46 176 C52 177 57 172 57 165 C57 158 52 154 46 155 L45 128 C45 120 50 115 58 114 Z"/>
+      <rect x="63" y="146" width="116" height="62" rx="6"/>
+      <g id="dials"></g>
+      <text class="lt" id="gate-msg" x="121" y="236">Turn the dials to open</text>
+      <text class="lt" x="121" y="252">Ask for access:</text>
+      <a href="mailto:sonhaeone@gmail.com"><text class="lt u" x="121" y="265">sonhaeone@gmail.com</text></a>
+    </svg>
+  </div>
+</div>
 <header>
   <a href="#/index">Haeone Son</a>
   <div class="views"><a id="v-index" href="#/index">[Index]</a><a id="v-images" href="#/images">[Images]</a></div>
@@ -204,6 +232,106 @@ function lineUp() {
   });
 }
 addEventListener("resize", () => { if (route().view === "work") lineUp(); });
+// Password gate: a combination lock; compares a SHA-256 of the four digits (plain JS, so it also works without HTTPS).
+const GATE_HASH = "a8d0b6f0939cfd883251f62b265f971ef8a5ab97eee32b91460f08b965601d93";
+function sha256(str) {
+  const K = [], H = [], b = unescape(encodeURIComponent(str)), r = (x, n) => (x >>> n) | (x << (32 - n));
+  for (let n = 2, c = 0; c < 64; n++) { let p = true; for (let d = 2; d * d <= n; d++) if (n % d === 0) { p = false; break; } if (p) { if (c < 8) H[c] = (Math.pow(n, 1 / 2) * 2 ** 32) | 0; K[c++] = (Math.pow(n, 1 / 3) * 2 ** 32) | 0; } }
+  const w = [], l = b.length * 8; let m = b + "\x80"; while (m.length % 64 !== 56) m += "\x00";
+  for (let i = 0; i < m.length; i++) w[i >> 2] |= m.charCodeAt(i) << ((3 - i % 4) * 8);
+  w.push((l / 2 ** 32) | 0, l | 0);
+  for (let j = 0; j < w.length; j += 16) {
+    const W = w.slice(j, j + 16); let [a, bb, c, d, e, f, g, h] = H;
+    for (let i = 0; i < 64; i++) {
+      if (i > 15) { const x = W[i - 15], y = W[i - 2]; W[i] = (W[i - 16] + (r(x, 7) ^ r(x, 18) ^ (x >>> 3)) + W[i - 7] + (r(y, 17) ^ r(y, 19) ^ (y >>> 10))) | 0; }
+      const t1 = (h + (r(e, 6) ^ r(e, 11) ^ r(e, 25)) + ((e & f) ^ (~e & g)) + K[i] + W[i]) | 0, t2 = ((r(a, 2) ^ r(a, 13) ^ r(a, 22)) + ((a & bb) ^ (a & c) ^ (bb & c))) | 0;
+      h = g; g = f; f = e; e = (d + t1) | 0; d = c; c = bb; bb = a; a = (t1 + t2) | 0;
+    }
+    [a, bb, c, d, e, f, g, h].forEach((v, i) => H[i] = (H[i] + v) | 0);
+  }
+  return H.map(v => (v >>> 0).toString(16).padStart(8, "0")).join("");
+}
+// Dials are drums: each number sits on a cylinder, so it shrinks and fades as it rolls over the top or bottom.
+const NAVY = "#1f2a44", DCY = 177, DR = 25, DSTEP = Math.PI / 5; // drum centre, radius, angle per number
+const dialPos = [0, 0, 0, 0], dialTo = [0, 0, 0, 0]; let dialCur = 0, anim = 0, lastTick = [0, 0, 0, 0];
+const dialsEl = document.getElementById("dials"), lockEl = document.getElementById("lock"), root = document.documentElement;
+const mod10 = n => ((Math.round(n) % 10) + 10) % 10;
+// Sounds are made in the browser (no audio files): a soft tick per number, and a double click when it opens.
+let actx = null;
+function audio() { try { actx = actx || new (window.AudioContext || window.webkitAudioContext)(); if (actx.state === "suspended") actx.resume(); } catch (e) {} return actx; }
+function noise(t, dur, freq, q, vol) {
+  const a = audio(); if (!a) return; const n = Math.ceil(a.sampleRate * dur), buf = a.createBuffer(1, n, a.sampleRate), ch = buf.getChannelData(0);
+  for (let i = 0; i < n; i++) ch[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 3);
+  const src = a.createBufferSource(), f = a.createBiquadFilter(), g = a.createGain(); src.buffer = buf; f.type = "bandpass"; f.frequency.value = freq; f.Q.value = q; g.gain.value = vol;
+  src.connect(f).connect(g).connect(a.destination); src.start(a.currentTime + t);
+}
+const tickSound = () => noise(0, 0.018, 3200, 2, 0.35);
+const openSound = () => { noise(0, 0.022, 2300, 2.5, 0.55); noise(0.11, 0.03, 1500, 2, 0.6); }; // latch, then spring: a lower, louder double tick
+
+function drawDials() {
+  const opening = root.classList.contains("opening");
+  dialsEl.innerHTML = dialPos.map((p, i) => {
+    const x = 78 + i * 28, base = Math.round(p); let nums = "";
+    for (let k = base - 2; k <= base + 2; k++) {
+      const th = (k - p) * DSTEP; if (Math.abs(th) >= Math.PI / 2) continue;
+      const c = Math.cos(th), y = DCY + DR * Math.sin(th);
+      nums += `<text transform="translate(${x} ${y.toFixed(2)}) scale(1 ${c.toFixed(3)})" text-anchor="middle" dy="7" fill-opacity="${Math.pow(c, 2).toFixed(3)}">${mod10(k)}</text>`;
+    }
+    return `<g class="dl" data-i="${i}"><rect x="${x - 10}" y="150" width="20" height="54" style="fill:#fff;stroke:none"/><g clip-path="url(#dc${i})">${nums}</g><path d="M${x - 10} 152 C${x - 11} 165 ${x - 11} 189 ${x - 10} 202 M${x + 10} 152 C${x + 11} 166 ${x + 11} 189 ${x + 10} 202" style="stroke-width:.9"/>${i === dialCur && !opening ? `<path d="M${x - 7} 206 L${x + 7} 206" style="stroke-width:.8"/>` : ""}</g>`;
+  }).join("") + `<defs>${dialPos.map((p, i) => `<clipPath id="dc${i}"><rect x="${78 + i * 28 - 10}" y="151" width="20" height="52"/></clipPath>`).join("")}</defs>`;
+}
+function tickIfPassed(i) { const n = Math.round(dialPos[i]); if (n !== lastTick[i]) { lastTick[i] = n; tickSound(); } }
+function animate() {
+  let moving = false;
+  for (let i = 0; i < 4; i++) {
+    if (drag && drag.i === i) continue; const d = dialTo[i] - dialPos[i];
+    if (Math.abs(d) > 0.002) { dialPos[i] += d * 0.22; moving = true; tickIfPassed(i); } else dialPos[i] = dialTo[i];
+  }
+  drawDials(); anim = moving ? requestAnimationFrame(animate) : 0; if (!moving && !drag) checkDials();
+}
+const kick = () => { if (!anim) anim = requestAnimationFrame(animate); };
+function checkDials() {
+  if (root.classList.contains("opening")) return;
+  if (sha256(dialTo.map(mod10).join("")) !== GATE_HASH) return;
+  root.classList.add("opening"); drawDials(); openSound();
+  document.getElementById("gate-msg").textContent = "Opened";
+  try { sessionStorage.setItem("gate", "ok"); } catch (e) {}
+  setTimeout(() => root.classList.remove("locked", "opening"), 2200);
+}
+function turnDial(i, step) { if (root.classList.contains("opening")) return; audio(); dialTo[i] = Math.round(dialTo[i]) + step; kick(); }
+// Drag a dial up or down (mouse or finger): the numbers follow the pointer, then settle on the nearest one.
+let drag = null;
+dialsEl.addEventListener("pointerdown", e => {
+  const d = e.target.closest(".dl"); if (!d || root.classList.contains("opening")) return; audio();
+  dialCur = +d.dataset.i; const unit = lockEl.getBoundingClientRect().width / 240 * DR * DSTEP; // screen px per number
+  drag = { i: dialCur, y0: e.clientY, p0: dialPos[dialCur], unit, moved: false };
+  lockEl.setPointerCapture(e.pointerId); drawDials();
+});
+lockEl.addEventListener("pointermove", e => {
+  if (!drag) return; const dy = e.clientY - drag.y0; if (Math.abs(dy) > 3) drag.moved = true;
+  dialPos[drag.i] = drag.p0 - dy / drag.unit; tickIfPassed(drag.i); drawDials();
+});
+lockEl.addEventListener("pointerup", e => {
+  if (!drag) return; const d = drag; drag = null;
+  if (d.moved) { dialTo[d.i] = Math.round(dialPos[d.i]); kick(); return; }
+  const g = dialsEl.querySelectorAll(".dl")[d.i], r = g.getBoundingClientRect();
+  turnDial(d.i, e.clientY < r.top + r.height / 2 ? -1 : 1);
+});
+lockEl.addEventListener("pointercancel", () => { if (drag) { dialTo[drag.i] = Math.round(dialPos[drag.i]); drag = null; kick(); } });
+let wheelAcc = 0;
+lockEl.addEventListener("wheel", e => {
+  const d = e.target.closest(".dl"); if (!d) return; e.preventDefault();
+  if (+d.dataset.i !== dialCur || Math.sign(e.deltaY) !== Math.sign(wheelAcc)) wheelAcc = 0; // fresh count per dial and direction
+  dialCur = +d.dataset.i; wheelAcc += e.deltaY;
+  if (Math.abs(wheelAcc) >= 40) { const n = Math.trunc(wheelAcc / 40); wheelAcc -= n * 40; turnDial(dialCur, n > 0 ? 1 : -1); } else drawDials();
+}, { passive: false });
+addEventListener("keydown", e => {
+  if (!root.classList.contains("locked") || root.classList.contains("opening")) return;
+  if (/^[0-9]$/.test(e.key)) { audio(); const cur = mod10(dialTo[dialCur]); let s = +e.key - cur; if (s > 5) s -= 10; if (s < -5) s += 10; dialTo[dialCur] = Math.round(dialTo[dialCur]) + s; dialCur = (dialCur + 1) % 4; kick(); }
+  else if (e.key === "ArrowUp") { e.preventDefault(); turnDial(dialCur, -1); } else if (e.key === "ArrowDown") { e.preventDefault(); turnDial(dialCur, 1); }
+  else if (e.key === "ArrowLeft") { dialCur = (dialCur + 3) % 4; drawDials(); } else if (e.key === "ArrowRight") { dialCur = (dialCur + 1) % 4; drawDials(); }
+});
+drawDials();
 addEventListener("hashchange", render); render();
 </script>
 </body>
