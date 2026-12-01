@@ -35,7 +35,7 @@ const WORKS = [
 const NOTE = "One or two plain sentences, in my own words, about what this work is.";
 
 // About / Contact page: draft from my resume (2026-11-30). Phone number and home address are left out on purpose.
-const BIO = "I am a fashion designer and patternmaker based in New York. I work across design, technical design, and production: drafting patterns, running fittings, and preparing garments for manufacture for labels including Meruert Tolegen, Arias New York, and Lettonne. At Madewell, I worked on menswear design. My experience covers both corporate men’s wovens and women’s runway development. I studied fashion design at Pratt Institute, where my graduate collection, Improv, won the Christopher Hunte “On Point” Award. I also run my own label, Reunited One, and build websites and tools with AI.";
+const BIO = "I am a fashion designer and patternmaker based in New York. I work across design, technical design, and production: drafting patterns, running fittings, and preparing garments for manufacture for labels including Meruert Tolegen, Arias New York, and Lettonne. At Madewell, I worked on menswear design. My experience covers both corporate men’s wovens and women’s runway development. I studied fashion design at Pratt Institute, where my graduate collection, Improv, won the Christopher Hunte “On Point” Award and Gold at the 2025 International Design Awards. I also run my own label, Reunited One, and build websites and tools with AI.";
 // [section, [[brand or school, location, title, years], ...]]  (Skills rows: [text]). Rows of the same company sit together; the name shows once.
 const CV = [
   ["Experience", [
