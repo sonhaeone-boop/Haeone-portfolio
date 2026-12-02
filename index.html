@@ -298,7 +298,7 @@ function checkDials() {
   root.classList.add("opening"); drawDials(); openSound();
   document.getElementById("gate-msg").textContent = "Opened";
   try { sessionStorage.setItem("gate", "ok"); } catch (e) {}
-  setTimeout(() => root.classList.remove("locked", "opening"), 2200);
+  setTimeout(() => { root.classList.remove("locked", "opening"); if (route().view === "work") lineUp(); }, 2200); // lay the images out again: they were measured while hidden
 }
 function turnDial(i, step) { if (root.classList.contains("opening")) return; audio(); dialTo[i] = Math.round(dialTo[i]) + step; kick(); }
 // Drag a dial up or down (mouse or finger): the numbers follow the pointer, then settle on the nearest one.
