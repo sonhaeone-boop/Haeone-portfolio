@@ -175,7 +175,7 @@ function render() {
     const w = byNo(id), i = WORKS.indexOf(w), prev = WORKS[(i + WORKS.length - 1) % WORKS.length], next = WORKS[(i + 1) % WORKS.length];
     app.innerHTML = `<div class="work-head"><span>${w.no}</span><span>${w.title}</span><span class="meta">${w.year} · ${w.type}</span></div>
       ${w.note || w.url ? `<div class="top">${w.note ? `<p class="note">${w.note}</p>` : ""}${w.url ? `<p class="site"><a href="${w.url}" target="_blank" rel="noopener">${w.linkLabel || "Try the live site"} ↗︎</a></p>` : ""}</div>` : `<div style="height:48px"></div>`}
-      <div class="imgs">${w.imgs.map((r, k) => `<figure>${pic(w, k)}<figcaption class="cap">${caption(w, k)}</figcaption></figure>`).join("")}</div>
+      <div class="imgs">${(w.show ? w.show.map(n => n - 1) : w.imgs.map((r, k) => k)).map(k => `<figure>${pic(w, k)}<figcaption class="cap">${caption(w, k)}</figcaption></figure>`).join("")}</div>
       <div class="pager"><a href="#/work/${prev.no}">← ${prev.no}</a><a href="#/index">Index</a><a href="#/work/${next.no}">${next.no} →</a></div>`;
     lineUp();
   } else if (view === "about") {
