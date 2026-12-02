@@ -177,7 +177,7 @@ function render() {
           ${CV.map(([title, rows]) => sec(title, `<table>${CV_HEAD[title] ? `<thead><tr>${CV_HEAD[title].map(t => `<th>${t}</th>`).join("")}</tr></thead>` : ""}<tbody>${rows.map((r, i) => r.length === 1
             ? `<tr><td>${r[0]}</td></tr>`
             : `<tr${i > 0 && rows[i - 1][0] !== r[0] && title === "Experience" ? ' class="ng"' : ""}>${title === "Awards" /* award first, then who gave it */
-              ? `<td class="co">${r[2]}</td><td class="ro">${r[0]}<span class="cm">, </span><span class="g lo">${r[1]}</span></td>`
+              ? `<td class="co">${r[2]}<span class="cm">, </span><span class="g lo">${r[1]}</span></td><td class="ro">${r[0]}</td>`
               : `<td class="co">${i > 0 && rows[i - 1][0] === r[0] ? "" : `${r[0]}<span class="cm">, </span><span class="g lo">${r[1]}</span>`}</td><td class="ro">${r[2]}</td>`}<td class="yr">${r[3]}</td></tr>`).join("")}</tbody></table>`)).join("")}
         </div>
       </div>`;

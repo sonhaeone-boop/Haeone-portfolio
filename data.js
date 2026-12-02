@@ -64,7 +64,7 @@ const CV = [
   ]],
 ];
 // column labels for each career section (Skills has none)
-const CV_HEAD = { Experience: ["Company, Location", "Role", "Year"], Education: ["School, Location", "Degree", "Year"], Awards: ["Award", "Organization, Location", "Year"] };
+const CV_HEAD = { Experience: ["Company, Location", "Role", "Year"], Education: ["School, Location", "Degree", "Year"], Awards: ["Award, Location", "Organization", "Year"] };
 const CONTACT = [["Email", '<a href="mailto:sonhaeone@gmail.com">sonhaeone@gmail.com</a>'], ["Instagram", '<a href="https://www.instagram.com/reunited.one/" target="_blank" rel="noopener">@reunited.one</a>']];
 
 // caption format (principle 3): number · title · year · role
