@@ -43,6 +43,7 @@ const BIO = "Haeone Son is a fashion designer and patternmaker based in New York
 // [section, [[brand or school, location, title, years], ...]]  (Skills rows: [text]). Rows of the same company sit together; the name shows once.
 const CV = [
   ["Experience", [
+    ["Independent Practice", "New York", "AI Design & Workflow Specialist", "2026–"],
     ["Meruert Tolegen", "New York", "Freelance Patternmaker and Technical Designer", "2026–"],
     ["Meruert Tolegen", "New York", "Design and Development Associate", "2025–2026"],
     ["Arias New York", "New York", "Freelance Patternmaker", "2026–"],
