@@ -62,7 +62,7 @@ const CV = [
   ]],
   ["Skills", [
     ["Patternmaking and draping, industrial and hand sewing, CLO 3D"],
-    ["AI design and workflow tools: Claude, Gemini, Midjourney, Nano Banana, Adobe Firefly"],
+    ["AI design and workflow tools: Claude, FLORA, Gemini, Midjourney, Nano Banana, Adobe Firefly"],
     ["Studio photography, Adobe Creative Suite"],
     ["English, Korean"],
   ]],
